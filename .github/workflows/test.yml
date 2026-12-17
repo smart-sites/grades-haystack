@@ -1,0 +1,28 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.10'
+            haystack: 'haystack-ai==2.14.0'
+          - python: '3.12'
+            haystack: 'haystack-ai<3'
+          - python: '3.13'
+            haystack: 'haystack-ai'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv venv
+      - run: uv pip install -e . pytest httpx "${{ matrix.haystack }}"
+      - run: uv run --no-sync pytest -q
